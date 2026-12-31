@@ -86,12 +86,8 @@ svg.heart-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:
 <section>
 <div class="hand-title">رسالتي لكِ</div>
 <div class="message-card">
-" fill="rgba(225,112,130,0)" style="transition:fill 1s ease"/></svg></div>
-<div class="star-quote" id="star-quote"></div>
-</section>
-<section>
-<div class="hand-title">أغنية لكِ</div>
-<div class="vinyl-orbit"><div class="vinyl-orbit-dot"></div><div class="vinyl-disc" id="vinyl"><div class="vinyl-inner"></div></div></div>
+<p>حبيبتي أميرتي آية اتمنى لكِ عام جديد سعيد حافل بالانجازات و المسرات، واتمنى ما تنعاد عليكِ الايام السيئة من السنة الماضية</p>
+><div class="vinyl-inner"></div></div></div>
 <div class="song-title">Numidia Lezoul - Bébé d'amour</div>
 <div class="progress-container"><span id="current-time">0:00</span><div class="progress-bar" onclick="seekAudio(event)"><div class="progress-fill" id="progress-fill"></div></div><span id="duration-time">0:26</span></div>
 <button class="play-btn" id="play-btn" onclick="toggleAudio()">▶</button>
@@ -108,6 +104,61 @@ const audio=document.getElementById("bg-music"),vinyl=document.getElementById("v
 function checkCode(){if(document.getElementById("passcode").value.trim()==="07112023"){document.getElementById("lock-screen").classList.add("hidden");audio.play().then(()=>{vinyl.classList.add("spinning");playBtn.textContent="⏸"}).catch(()=>{})}else{document.getElementById("error-msg").textContent="الرمز غير صحيح"}}
 document.getElementById("passcode").addEventListener("keypress",e=>{if(e.key==="Enter")checkCode()});
 document.getElementById("audio-file-input").addEventListener("change",e=>{const f=e.target.files[0];if(f){audio.src=URL.createObjectURL(f);audio.play();vinyl.classList.add("spinning");playBtn.textContent="⏸"}});
+const startDate=new Date("2023-11-07T00:00:00");
+function updateCounter(){const now=new Date(),ts=Math.floor((now-startDate)/1000);document.getElementById("days").textContent=Math.floor(ts/86400);document.getElementById("hours").textContent=Math.floor((ts%86400)/3600);document.getElementById("minutes").textContent=Math.floor((ts%3600)/60);document.getElementById("seconds").textContent=ts%60;let y=now.getFullYear()-startDate.getFullYear(),m=now.getMonth()-startDate.getMonth(),d=now.getDate()-startDate.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}if(m<0){y--;m+=12}document.getElementById("ymd-text").textContent=`${y} سنوات و${m} شهور و${d} يوم`}
+setInterval(updateCounter,1000);updateCounter();
+const starCoords=[{x:160,y:82,text:"من يوم 07-11-2023 وحياتي صارت أجمل"},{x:212,y:46,text:"أنتِ أجمل صدفة صارت لي"},{x:262,y:64,text:"ضحكتكِ لحالها ترد الروح"},{x:288,y:122,text:"كل نجمة هنا تشبه لمعة عيونكِ"},{x:256,y:192,text:"وجودكِ بحياتي هو أكبر نعمة"},{x:160,y:272,text:"معكِ كل الأيام أعياد"},{x:64,y:192,text:"أنتِ أميرتي وكل دنيتي"},{x:32,y:122,text:"يا رب تبقين معي طول العمر"},{x:58,y:64,text:"كل عام وأنتِ حبيبتي يا آية"},{x:108,y:46,text:"تدري اني احبك ؟"}];
+const container=document.getElementById("stars-container"),svg=document.getElementById("heart-svg"),heartFill=document.getElementById("heart-fill"),quoteBox=document.getElementById("star-quote");let cur=0,done=false;
+const starSVG=`<svg viewBox="0 0 24 24"><path d="M12 1 L14.8 9.2 L23 12 L14.8 14.8 L12 23 L9.2 14.8 L1 12 L9.2 9.2 Z"/></svg>`;
+starCoords.forEach((pt,i)=>{const s=document.createElement("div");s.className="star-point"+(i===0?" active-target":"");s.style.left=pt.x+"px";s.style.top=pt.y+"px";s.innerHTML=starSVG;s.onclick=()=>{const all=document.querySelectorAll(".star-point");if(done){quoteBox.textContent=starCoords[i].text;return}if(i!==cur)return;all[i].classList.remove("active-target");all[i].classList.add("lit");quoteBox.textContent=starCoords[i].text;if(i>0)drawLine(starCoords[i-1],starCoords[i]);cur++;if(cur<starCoords.length){all[cur].classList.add("active-target")}else{drawLine(starCoords[9],starCoords[0]);done=true;document.getElementById("star-instruction").textContent="المسي أي نجمة وترجع لك كلمتها";heartFill.setAttribute("points",starCoords.map(p=>`${p.x},${p.y}`).join(" "));heartFill.setAttribute("fill","rgba(215,95,115,.22)");svg.style.filter="drop-shadow(0 0 12px rgba(235,115,130,.85))"}};container.appendChild(s)});
+function drawLine(p1,p2){const l=document.createElementNS("http://w3.org","line");l.setAttribute("x1",p1.x);l.setAttribute("y1",p1.y);l.setAttribute("x2",p2.x);l.setAttribute("y2",p2.y);l.setAttribute("stroke","#eb8a95");l.setAttribute("stroke-width","1.8");svg.appendChild(l)}
+function toggleAudio(){if(audio.paused){audio.play();vinyl.classList.add("spinning");playBtn.textContent="⏸"}else{audio.pause();vinyl.classList.remove("spinning");playBtn.textContent="▶"}}
+audio.addEventListener("timeupdate",()=>{if(audio.duration){document.getElementById("progress-fill").style.width=(audio.currentTime/audio.duration)*100+"%";document.getElementById("current-time").textContent=fmt(audio.currentTime);document.getElementById("duration-time").textContent=fmt(audio.duration)}});
+function seekAudio(e){if(!audio.duration)return;const r=e.currentTarget.getBoundingClientRect();audio.currentTime=((e.clientX-r.left)/r.width)*audio.duration}
+function fmt(s){return Math.floor(s/60)+":"+(Math.floor(s%60)<10?"0":"")+Math.floor(s%60)}
+</script>
+</body>
+</html>
+<p>حبيبتي أميرتي آية اتمنى لكِ عام جديد سعيد حافل بالانجازات و المسرات، واتمنى ما تنعاد عليكِ الايام السيئة من السنة الماضية</p>
+<p>كمان اتمنى لنا سنة خفيفه علينا انا وانتِ مليانه بكُل شي لطيف</p>
+<p>واتمنى اتمنى اتمنى من كل قلبي اتمنى؛ ان تكون باقي السنين الجاية احنا فيها مع بعض ونحتفل بكل يوم يمرّ واحنا مبسوطين وعايشين</p>
+<p>ماعرف كمان ايش اقول وبأيش رح انهي كلامي</p>
+<p>بس والله مبسوط جداً اني معاكِ و ان لي بقلبكِ مكان و احبكِ دايما ياحبيبتي آية كل بداية سنة ونهايتها كل سنين عمري الباقية رح احبكِ فيها دايماً</p>
+<p>ومارح ينتهي الا لمن انتهي</p>
+<p class="message-ending">و بالنسبة لي ؟ اصلا بتكون كل ايامي و سنواتي سعييييدة و انتِ حبيبتي وأميرتي 👑💗.</p>
+</div>
+</section>
+<section>
+<div class="hand-title">ذكرياتنا</div>
+<div class="photos-grid">
+<div class="photo-frame"><img src="photo1.jpg" alt="ذكرياتنا 1"></div>
+<div class="photo-frame"><img src="photo2.jpg" alt="ذكرياتنا 2"></div>
+</div>
+</section>
+<section>
+<div class="hand-title">تدري؟</div><div class="star-hint" id="star-instruction">المسي النجمة اللي تلمع</div>
+<div class="heart-canvas-box" id="stars-container"><svg class="heart-lines" id="heart-svg" viewBox="0 0 320 300"><polygon id="heart-fill" points="" fill="rgba(225,112,130,0)" style="transition:fill 1s ease"/></svg></div>
+<div class="star-quote" id="star-quote"></div>
+</section>
+<section>
+<div class="hand-title">أغنية لكِ</div>
+<div class="vinyl-orbit"><div class="vinyl-orbit-dot"></div><div class="vinyl-disc" id="vinyl"><div class="vinyl-inner"></div></div></div>
+<div class="song-title">Numidia Lezoul - Bébé d'amour</div>
+<div class="progress-container"><span id="current-time">0:00</span><div class="progress-bar" onclick="seekAudio(event)"><div class="progress-fill" id="progress-fill"></div></div><span id="duration-time">0:26</span></div>
+<button class="play-btn" id="play-btn" onclick="toggleAudio()">▶</button>
+<div class="play-caption">شغّليها والقمر يدور لكِ</div>
+<label class="upload-audio-label">اختيار ملف الأغنية من جهازك<input type="file" id="audio-file-input" accept="audio/*" style="display:none"></label>
+</section>
+<audio id="bg-music" loop><source src="bebe-damour.mp3" type="audio/mpeg"></audio>
+<script>
+const canvas=document.getElementById("space-canvas"),ctx=canvas.getContext("2d");let w,h,stars=new Array(),galaxyParticles=new Array();
+function initSpace(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;stars=new Array();galaxyParticles=new Array();for(let i=0;i<140;i++)stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4,alpha:Math.random()*.8+.2});for(let i=0;i<1600;i++){const d=Math.pow(Math.random(),1.6)*210,a=(i%3)*((Math.PI*2)/3)+d*.025+(Math.random()-.5)*(.45+d*.003);galaxyParticles.push({dist:d,angle:a,size:Math.random()*1.5+.3,color:Math.random()>.3?"242,208,138":"210,155,110",alpha:Math.max(.05,(1-d/220)*(Math.random()*.7+.2))})}}
+let rot=0;function drawSpace(){ctx.clearRect(0,0,w,h);const cx=w/2,cy=h*.65,g=ctx.createRadialGradient(cx,cy,5,cx,cy,220);g.addColorStop(0,"rgba(245,210,140,.28)");g.addColorStop(.35,"rgba(180,130,80,.1)");g.addColorStop(1,"rgba(6,5,8,0)");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);stars.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,250,240,${s.alpha})`;ctx.fill()});rot+=.0008;galaxyParticles.forEach(p=>{const a=p.angle+rot;ctx.beginPath();ctx.arc(cx+Math.cos(a)*p.dist,cy+Math.sin(a)*(p.dist*.85),p.size,0,Math.PI*2);ctx.fillStyle=`rgba(${p.color},${p.alpha})`;ctx.fill()});requestAnimationFrame(drawSpace)}
+window.addEventListener("resize",initSpace);initSpace();drawSpace();
+const audio=document.getElementById("bg-music"),vinyl=document.getElementById("vinyl"),playBtn=document.getElementById("play-btn");
+function checkCode(){if(document.getElementById("passcode").value.trim()==="07112023"){document.getElementById("lock-screen").classList.add("hidden");audio.play().then(()=>{vinyl.classList.add("spinning");playBtn.textContent="⏸"}).catch(()=>{})}else{document.getElementById("error-msg").textContent="الرمز غير صحيح"}}
+document.getElementById("passcode").addEventListener("keypress",e=>{if(e.key==="Enter")checkCode()});
+document.getElementById("audio-file-input").addEventListener("change",e=>{const f=e.target.files.item(0);if(f){audio.src=URL.createObjectURL(f);audio.play();vinyl.classList.add("spinning");playBtn.textContent="⏸"}});
 const startDate=new Date("2023-11-07T00:00:00");
 function updateCounter(){const now=new Date(),ts=Math.floor((now-startDate)/1000);document.getElementById("days").textContent=Math.floor(ts/86400);document.getElementById("hours").textContent=Math.floor((ts%86400)/3600);document.getElementById("minutes").textContent=Math.floor((ts%3600)/60);document.getElementById("seconds").textContent=ts%60;let y=now.getFullYear()-startDate.getFullYear(),m=now.getMonth()-startDate.getMonth(),d=now.getDate()-startDate.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}if(m<0){y--;m+=12}document.getElementById("ymd-text").textContent=`${y} سنوات و${m} شهور و${d} يوم`}
 setInterval(updateCounter,1000);updateCounter();
